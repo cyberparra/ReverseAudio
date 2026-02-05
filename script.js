@@ -5,6 +5,8 @@ let originalBlob = null;
 let reversedBlob = null;
 let recordingStartTime;
 let timerInterval;
+let encryptionEnabled = false;
+let encryptionPassword = null;
 
 const recordBtn = document.getElementById('recordBtn');
 const recordText = document.getElementById('recordText');
@@ -17,10 +19,126 @@ const originalAudio = document.getElementById('originalAudio');
 const reversedAudio = document.getElementById('reversedAudio');
 const recordingWaveformContainer = document.getElementById('recordingWaveformContainer');
 const timer = document.getElementById('timer');
+const encryptCheckbox = document.getElementById('encryptCheckbox');
+const passwordInput = document.getElementById('passwordInput');
+const passwordContainer = document.getElementById('passwordContainer');
+const decryptPasswordInput = document.getElementById('decryptPasswordInput');
+const decryptModal = document.getElementById('decryptModal');
+const decryptBtn = document.getElementById('decryptBtn');
+const cancelDecryptBtn = document.getElementById('cancelDecryptBtn');
+const helpToggle = document.getElementById('helpToggle');
+const helpContent = document.getElementById('helpContent');
 
 // Canvas per le forme d'onda
 const originalWaveformCanvas = document.getElementById('originalWaveform');
 const reversedWaveformCanvas = document.getElementById('reversedWaveform');
+
+// ========== HELP TOGGLE ==========
+
+helpToggle.addEventListener('click', () => {
+    helpContent.classList.toggle('show');
+    if (helpContent.classList.contains('show')) {
+        helpToggle.innerHTML = '<span class="icon">✖️</span><span>Chiudi Guida</span>';
+    } else {
+        helpToggle.innerHTML = '<span class="icon">❓</span><span>Guida Uso</span>';
+    }
+});
+
+// ========== CRYPTO UTILITIES ==========
+
+// Deriva una chiave crittografica dalla password
+async function deriveKey(password, salt) {
+    const encoder = new TextEncoder();
+    const passwordBuffer = encoder.encode(password);
+    
+    const keyMaterial = await window.crypto.subtle.importKey(
+        'raw',
+        passwordBuffer,
+        'PBKDF2',
+        false,
+        ['deriveBits', 'deriveKey']
+    );
+    
+    return window.crypto.subtle.deriveKey(
+        {
+            name: 'PBKDF2',
+            salt: salt,
+            iterations: 100000,
+            hash: 'SHA-256'
+        },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+    );
+}
+
+// Cripta un array buffer
+async function encryptData(data, password) {
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt);
+    
+    const encryptedData = await window.crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: iv },
+        key,
+        data
+    );
+    
+    // Combina salt + iv + dati criptati
+    const result = new Uint8Array(salt.length + iv.length + encryptedData.byteLength);
+    result.set(salt, 0);
+    result.set(iv, salt.length);
+    result.set(new Uint8Array(encryptedData), salt.length + iv.length);
+    
+    return result.buffer;
+}
+
+// Decripta un array buffer
+async function decryptData(encryptedBuffer, password) {
+    const data = new Uint8Array(encryptedBuffer);
+    
+    // Estrai salt, iv e dati criptati
+    const salt = data.slice(0, 16);
+    const iv = data.slice(16, 28);
+    const encryptedData = data.slice(28);
+    
+    const key = await deriveKey(password, salt);
+    
+    try {
+        const decryptedData = await window.crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: iv },
+            key,
+            encryptedData
+        );
+        return decryptedData;
+    } catch (error) {
+        throw new Error('Password errata o file corrotto');
+    }
+}
+
+// Controlla se un file è criptato (cerca marker magico)
+function isEncrypted(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    // Controlla se il file inizia con il marker "ENCR" (0x454E4352)
+    if (arrayBuffer.byteLength < 4) return false;
+    return view.getUint32(0, false) === 0x454E4352;
+}
+
+// Aggiungi marker di file criptato
+function addEncryptionMarker(encryptedData) {
+    const marker = new Uint8Array([0x45, 0x4E, 0x43, 0x52]); // "ENCR"
+    const result = new Uint8Array(marker.length + encryptedData.byteLength);
+    result.set(marker, 0);
+    result.set(new Uint8Array(encryptedData), marker.length);
+    return result.buffer;
+}
+
+// Rimuovi marker di file criptato
+function removeEncryptionMarker(data) {
+    const view = new Uint8Array(data);
+    return view.slice(4).buffer;
+}
 
 // Funzione per disegnare la forma d'onda
 function drawWaveform(canvas, audioBuffer) {
@@ -92,6 +210,64 @@ function showStatus(message, type = 'info') {
     }, 3000);
 }
 
+// ========== ENCRYPTION UI HANDLERS ==========
+
+// Aggiorna i controlli audio in base allo stato di crittografia
+function updateAudioControls() {
+    if (encryptionEnabled) {
+        // Rimuovi attributo controlsList per disabilitare download
+        originalAudio.setAttribute('controlsList', 'nodownload');
+        reversedAudio.setAttribute('controlsList', 'nodownload');
+        // Aggiungi classe per stile visivo
+        originalPlayer.classList.add('no-download');
+        reversedPlayer.classList.add('no-download');
+    } else {
+        // Riabilita download
+        originalAudio.removeAttribute('controlsList');
+        reversedAudio.removeAttribute('controlsList');
+        originalPlayer.classList.remove('no-download');
+        reversedPlayer.classList.remove('no-download');
+    }
+}
+
+// Gestisci checkbox crittografia
+encryptCheckbox.addEventListener('change', (e) => {
+    encryptionEnabled = e.target.checked;
+    passwordContainer.style.display = encryptionEnabled ? 'block' : 'none';
+    if (!encryptionEnabled) {
+        passwordInput.value = '';
+        encryptionPassword = null;
+    }
+    // Aggiorna controlli audio
+    updateAudioControls();
+});
+
+// Salva password quando l'utente la inserisce
+passwordInput.addEventListener('input', (e) => {
+    encryptionPassword = e.target.value;
+});
+
+// Gestisci decrittazione
+decryptBtn.addEventListener('click', async () => {
+    const password = decryptPasswordInput.value;
+    if (!password) {
+        showStatus('⚠ Inserisci la password', 'error');
+        return;
+    }
+    
+    decryptModal.classList.remove('show');
+    decryptPasswordInput.value = '';
+    
+    // Prosegui con la decrittazione
+    await processEncryptedFile(password);
+});
+
+cancelDecryptBtn.addEventListener('click', () => {
+    decryptModal.classList.remove('show');
+    decryptPasswordInput.value = '';
+    fileInput.value = '';
+});
+
 // Funzione per aggiornare il timer
 function updateTimer() {
     const elapsed = Date.now() - recordingStartTime;
@@ -145,13 +321,45 @@ recordBtn.addEventListener('click', async () => {
 });
 
 // Carica file audio
+let pendingEncryptedFile = null;
+
 fileInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (file) {
-        showStatus('◈ Ripristino Audio ◈', 'info');
-        await reverseAudio(file, true);
+        const arrayBuffer = await file.arrayBuffer();
+        
+        // Controlla se il file è criptato
+        if (isEncrypted(arrayBuffer)) {
+            pendingEncryptedFile = arrayBuffer;
+            decryptModal.classList.add('show');
+            decryptPasswordInput.focus();
+        } else {
+            // File non criptato, procedi normalmente
+            showStatus('◈ Ripristino Audio ◈', 'info');
+            await reverseAudio(file, true);
+        }
     }
 });
+
+// Processa file criptato con password
+async function processEncryptedFile(password) {
+    try {
+        showStatus('◈ Decrittazione In Corso ◈', 'info');
+        
+        const encryptedData = removeEncryptionMarker(pendingEncryptedFile);
+        const decryptedData = await decryptData(encryptedData, password);
+        const decryptedBlob = new Blob([decryptedData], { type: 'audio/wav' });
+        
+        showStatus('◈ Ripristino Audio ◈', 'info');
+        await reverseAudio(decryptedBlob, true);
+        
+        pendingEncryptedFile = null;
+    } catch (error) {
+        showStatus('⚠ Password Errata', 'error');
+        console.error(error);
+        fileInput.value = '';
+    }
+}
 
 // Funzione per invertire l'audio
 async function reverseAudio(blob, isReversed = false) {
@@ -206,6 +414,9 @@ async function reverseAudio(blob, isReversed = false) {
             showStatus('✓ Inversione Completata', 'success');
         }
 
+        // Disabilita/abilita download dai player in base alla crittografia
+        updateAudioControls();
+        
         shareBtn.disabled = false;
     } catch (error) {
         showStatus('⚠ Errore Elaborazione', 'error');
@@ -263,33 +474,65 @@ shareBtn.addEventListener('click', async () => {
     const audioToShare = reversedBlob || originalBlob;
     if (!audioToShare) return;
 
-    const file = new File([audioToShare], 'audio-invertito.wav', { type: 'audio/wav' });
+    let finalBlob = audioToShare;
+    let fileName = reversedBlob ? 'audio-invertito.wav' : 'audio-ripristinato.wav';
+    
+    // Se la crittografia è abilitata, cripta il file
+    if (encryptionEnabled && encryptionPassword) {
+        if (encryptionPassword.length < 6) {
+            showStatus('⚠ Password troppo corta (min 6 caratteri)', 'error');
+            return;
+        }
+        
+        try {
+            showStatus('◈ Crittazione In Corso ◈', 'info');
+            
+            const arrayBuffer = await audioToShare.arrayBuffer();
+            const encryptedData = await encryptData(arrayBuffer, encryptionPassword);
+            const markedData = addEncryptionMarker(encryptedData);
+            
+            finalBlob = new Blob([markedData], { type: 'application/octet-stream' });
+            fileName = fileName.replace('.wav', '.encrypted');
+            
+            showStatus('✓ Audio Criptato', 'success');
+        } catch (error) {
+            showStatus('⚠ Errore Crittazione', 'error');
+            console.error(error);
+            return;
+        }
+    }
+
+    const file = new File([finalBlob], fileName, { 
+        type: encryptionEnabled ? 'application/octet-stream' : 'audio/wav' 
+    });
 
     if (navigator.share && navigator.canShare({ files: [file] })) {
         try {
             await navigator.share({
                 files: [file],
-                title: 'Audio Invertito',
-                text: 'Ascolta questo audio invertito!'
+                title: encryptionEnabled ? 'Audio Criptato' : 'Audio Invertito',
+                text: encryptionEnabled ? 
+                    'Audio protetto da password - richiedi il codice!' : 
+                    'Ascolta questo audio invertito!'
             });
             showStatus('✓ Trasmissione Completata', 'success');
         } catch (error) {
             if (error.name !== 'AbortError') {
-                downloadAudio();
+                downloadAudio(finalBlob, fileName);
             }
         }
     } else {
-        downloadAudio();
+        downloadAudio(finalBlob, fileName);
     }
 });
 
 // Download audio
-function downloadAudio() {
-    const audioToDownload = reversedBlob || originalBlob;
+function downloadAudio(blob, filename) {
+    const audioToDownload = blob || reversedBlob || originalBlob;
     const url = URL.createObjectURL(audioToDownload);
     const a = document.createElement('a');
     a.href = url;
-    a.download = reversedBlob ? 'audio-invertito.wav' : 'audio-ripristinato.wav';
+    a.download = filename || (reversedBlob ? 'audio-invertito.wav' : 'audio-ripristinato.wav');
     a.click();
     URL.revokeObjectURL(url);
     showStatus('✓ Download Avviato', 'success');

@@ -1,7 +1,7 @@
 {
   "name": "audio-reverser",
   "version": "1.0.0",
-  "description": "Web app per registrare e invertire audio in tempo reale con visualizzazione delle forme d'onda - Tema spaziale dashboard missioni",
+  "description": "Web app per registrare e invertire audio in tempo reale con visualizzazione delle forme d'onda e crittografia AES-256 - Tema spaziale dashboard missioni",
   "main": "index.html",
   "scripts": {
     "start": "npx serve .",
@@ -13,6 +13,9 @@
     "web-audio-api",
     "waveform",
     "recording",
+    "encryption",
+    "aes-256",
+    "web-crypto",
     "space-theme",
     "javascript",
     "web-app"
@@ -38,7 +41,8 @@
       "Web Audio API",
       "MediaRecorder API",
       "Canvas API",
-      "Web Share API"
+      "Web Share API",
+      "Web Crypto API"
     ]
   },
   "features": [
@@ -46,6 +50,9 @@
     "Inversione audio in tempo reale",
     "Visualizzazione forme d'onda con Canvas",
     "Caricamento file audio da invertire o ripristinare",
+    "Crittografia AES-256-GCM con Web Crypto API",
+    "Protezione file audio con password",
+    "Controllo download protetto (disabilita download da player quando criptato)",
     "Condivisione e download audio elaborati",
     "Design responsive per mobile e desktop",
     "Tema dark in stile dashboard spaziale"

@@ -11,6 +11,7 @@ Web app per registrare e invertire audio in tempo reale con visualizzazione dell
 - 🔄 **Inversione Audio**: Inverte automaticamente l'audio registrato o caricato
 - 📊 **Visualizzazione Forme d'Onda**: Mostra le forme d'onda reali con Canvas API
 - 📁 **Caricamento File**: Carica file audio già invertiti per ripristinarli
+- 🔐 **Crittografia AES-256**: Proteggi i tuoi audio con password (Web Crypto API)
 - 📤 **Condivisione**: Condividi o scarica i file audio elaborati
 - 📱 **Responsive**: Perfettamente adattabile per smartphone e tablet
 - 🌌 **Tema Spaziale**: Design dark futuristico stile missioni spaziali
@@ -69,6 +70,22 @@ audio-reverser/
 - Su dispositivi mobile: condivisione nativa
 - Su desktop: download automatico del file WAV
 
+### 5. Protezione con Password 🔐
+- Attiva il checkbox "Proteggi con Password"
+- Inserisci una password (minimo 6 caratteri)
+- L'audio verrà criptato con AES-256-GCM
+- Il file scaricato avrà estensione `.encrypted`
+- **Importante**: Condividi la password separatamente (WhatsApp, email, ecc.)
+- **Sicurezza**: Quando la crittografia è attiva, il download dai player audio è disabilitato
+- **Download Protetto**: Usa SOLO il pulsante "Trasmetti Audio" per scaricare il file criptato
+
+### 6. Decrittazione File Protetti
+- Carica un file `.encrypted`
+- Apparirà automaticamente una finestra per inserire la password
+- Inserisci la password corretta per decifrare
+- L'audio verrà ripristinato e potrai ascoltarlo
+- I player audio permettono l'ascolto ma non il download diretto quando protetto
+
 ## 🛠️ Tecnologie Utilizzate
 
 - **HTML5**: Struttura semantica
@@ -78,6 +95,7 @@ audio-reverser/
 - **MediaRecorder API**: Registrazione dal microfono
 - **Canvas API**: Visualizzazione forme d'onda
 - **Web Share API**: Condivisione nativa su mobile
+- **Web Crypto API**: Crittografia AES-256-GCM con PBKDF2
 
 ## 🌐 Compatibilità Browser
 
@@ -108,6 +126,29 @@ Visualizzazione forme d'onda:
 - Rendering ad alta risoluzione (2x pixel ratio)
 - Effetti glow con shadow blur
 - Animazioni fluide
+
+### Web Crypto API (Crittografia)
+Sistema di protezione audio:
+- **Algoritmo**: AES-256-GCM (Advanced Encryption Standard)
+- **Key Derivation**: PBKDF2 con 100.000 iterazioni
+- **Hash**: SHA-256
+- **Sicurezza**: Ogni file ha salt e IV casuali unici
+- **Marker**: File criptati iniziano con "ENCR" (0x454E4352)
+- **Privacy**: Tutta la crittografia avviene nel browser (zero server)
+
+**Come funziona la crittografia:**
+1. Password utente → PBKDF2 → Chiave AES-256
+2. Salt casuale (16 byte) + IV casuale (12 byte)
+3. Audio criptato con AES-GCM
+4. File finale: [ENCR][SALT][IV][DATI_CRIPTATI]
+
+**Sicurezza:**
+- Password minimo 6 caratteri (consigliato 12+)
+- Salt e IV casuali prevengono attacchi rainbow table
+- AES-GCM fornisce autenticazione dei dati
+- Se perdi la password, il file è irrecuperabile (by design)
+- **Protezione Download**: Attributo `controlsList="nodownload"` previene download accidentale non criptato dai player audio
+- **Download Controllato**: Solo il pulsante dedicato "Trasmetti Audio" può esportare il file `.encrypted`
 
 ## 👨‍💻 Crediti
 

@@ -9,8 +9,8 @@
 <body>
     <div class="container">
         <div class="mission-header">◈ MISSION CONTROL AUDIO LAB ◈</div>
-        <h1>AUDIO REVERSER</h1>
-        <p class="subtitle">◈ Reverse Engineering Audio ◈</p>
+        <h1>🛸 AUDIO REVERSER</h1>
+        <p class="subtitle">◈ Registra & Inverti, Codifica, Trasmetti, Converti ◈</p>
 
         <div class="timer" id="timer">00:00</div>
 
@@ -36,16 +36,55 @@
                 <span id="recordText">Inizia Registrazione</span>
             </button>
 
-            <label for="fileInput" class="file-upload-btn">
-                <span class="icon">📤</span>
-                <span>Carica Audio Invertito</span>
-            </label>
-            <input type="file" id="fileInput" class="file-input" accept="audio/*">
+            <input type="file" id="fileInput" class="file-input" accept="audio/*,.encrypted">
+
+            <div class="encryption-section">
+                <label class="encryption-toggle">
+                    <input type="checkbox" id="encryptCheckbox">
+                    <span class="toggle-label">🔒 Proteggi con Password</span>
+                </label>
+                
+                <div class="password-container" id="passwordContainer" style="display: none;">
+                    <input 
+                        type="password" 
+                        id="passwordInput" 
+                        placeholder="Inserisci password (min 6 caratteri)"
+                        class="password-input"
+                    >
+                    <p class="password-hint">⚠️ Condividi questa password separatamente</p>
+                </div>
+            </div>
 
             <button id="shareBtn" disabled>
                 <span class="icon">📡</span>
                 <span>Trasmetti Audio</span>
             </button>
+
+            <label for="fileInput" class="file-upload-btn">
+                <span class="icon">📤</span>
+                <span>Carica Audio Invertito</span>
+            </label>
+            
+
+          
+        </div>
+
+        <!-- Modal per decrittazione -->
+        <div class="decrypt-modal" id="decryptModal">
+            <div class="modal-content">
+                <h3>🔐 File Protetto</h3>
+                <p>Questo file è protetto da password</p>
+                <input 
+                    type="password" 
+                    id="decryptPasswordInput" 
+                    placeholder="Inserisci la password"
+                    class="password-input"
+                >
+                <div class="modal-buttons">
+                    <button id="decryptBtn" class="modal-btn primary">Decripta</button>
+                    <button id="cancelDecryptBtn" class="modal-btn secondary">Annulla</button>
+                </div>
+            </div>
         </div>
 
         <div class="status" id="status"></div>
@@ -66,6 +105,79 @@
             <div class="waveform-container show">
                 <div class="waveform">
                     <canvas id="reversedWaveform"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Help Section -->
+        <div class="help-section">
+            <button class="help-toggle" id="helpToggle">
+                <span class="icon">❓</span>
+                <span>Guida Uso</span>
+            </button>
+            
+            <div class="help-content" id="helpContent">
+                <h3>📖 Come Usare Audio Reverser</h3>
+                
+                <div class="help-item">
+                    <h4>1️⃣ Registrazione Audio</h4>
+                    <ul>
+                        <li>Clicca su "Inizia Registrazione" per catturare audio</li>
+                        <li>Timer visibile durante la registrazione</li>
+                        <li>Animazione waveform in tempo reale</li>
+                        <li>Clicca di nuovo per terminare</li>
+                    </ul>
+                </div>
+
+                <div class="help-item">
+                    <h4>2️⃣ Inversione Audio</h4>
+                    <ul>
+                        <li>L'audio viene automaticamente invertito dopo la registrazione</li>
+                        <li>Visualizzazione di entrambe le forme d'onda (originale e invertito)</li>
+                        <li>Player audio integrati per ascoltare i risultati</li>
+                    </ul>
+                </div>
+
+                <div class="help-item">
+                    <h4>3️⃣ Ripristino Audio</h4>
+                    <ul>
+                        <li>Carica un file audio già invertito</li>
+                        <li>Verrà automaticamente ripristinato all'originale</li>
+                        <li>Utile per decifrare messaggi audio invertiti</li>
+                    </ul>
+                </div>
+
+                <div class="help-item">
+                    <h4>4️⃣ Condivisione</h4>
+                    <ul>
+                        <li>Usa il pulsante "Trasmetti Audio" per condividere</li>
+                        <li>Su dispositivi mobile: condivisione nativa</li>
+                        <li>Su desktop: download automatico del file WAV</li>
+                    </ul>
+                </div>
+
+                <div class="help-item highlight">
+                    <h4>5️⃣ Protezione con Password 🔐</h4>
+                    <ul>
+                        <li>Attiva il checkbox "Proteggi con Password"</li>
+                        <li>Inserisci una password (minimo 6 caratteri)</li>
+                        <li>L'audio verrà criptato con AES-256-GCM</li>
+                        <li>Il file scaricato avrà estensione <code>.encrypted</code></li>
+                        <li><strong>Importante:</strong> Condividi la password separatamente (WhatsApp, email, ecc.)</li>
+                        <li><strong>Sicurezza:</strong> Quando la crittografia è attiva, il download dai player audio è disabilitato</li>
+                        <li><strong>Download Protetto:</strong> Usa SOLO il pulsante "Trasmetti Audio" per scaricare il file criptato</li>
+                    </ul>
+                </div>
+
+                <div class="help-item">
+                    <h4>6️⃣ Decrittazione File Protetti</h4>
+                    <ul>
+                        <li>Carica un file <code>.encrypted</code></li>
+                        <li>Apparirà automaticamente una finestra per inserire la password</li>
+                        <li>Inserisci la password corretta per decifrare</li>
+                        <li>L'audio verrà ripristinato e potrai ascoltarlo</li>
+                        <li>I player audio permettono l'ascolto ma non il download diretto quando protetto</li>
+                    </ul>
                 </div>
             </div>
         </div>
