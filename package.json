@@ -1,0 +1,59 @@
+{
+  "name": "audio-reverser",
+  "version": "1.0.0",
+  "description": "Web app per registrare e invertire audio in tempo reale con visualizzazione delle forme d'onda - Tema spaziale dashboard missioni",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx live-server"
+  },
+  "keywords": [
+    "audio",
+    "reverser",
+    "web-audio-api",
+    "waveform",
+    "recording",
+    "space-theme",
+    "javascript",
+    "web-app"
+  ],
+  "author": {
+    "name": "Adriano Parracciani",
+    "alias": "cyberparra",
+    "url": "https://www.adrianoparracciani.it/"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://www.adrianoparracciani.it/"
+  },
+  "homepage": "https://www.adrianoparracciani.it/",
+  "technologies": {
+    "frontend": [
+      "HTML5",
+      "CSS3",
+      "JavaScript ES6+"
+    ],
+    "apis": [
+      "Web Audio API",
+      "MediaRecorder API",
+      "Canvas API",
+      "Web Share API"
+    ]
+  },
+  "features": [
+    "Registrazione audio dal microfono",
+    "Inversione audio in tempo reale",
+    "Visualizzazione forme d'onda con Canvas",
+    "Caricamento file audio da invertire o ripristinare",
+    "Condivisione e download audio elaborati",
+    "Design responsive per mobile e desktop",
+    "Tema dark in stile dashboard spaziale"
+  ],
+  "browsers": {
+    "chrome": ">=60",
+    "firefox": ">=55",
+    "safari": ">=11",
+    "edge": ">=79"
+  }
+}

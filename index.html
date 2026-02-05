@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Reverser - Inverti Audio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="mission-header">◈ MISSION CONTROL AUDIO LAB ◈</div>
+        <h1>AUDIO REVERSER</h1>
+        <p class="subtitle">◈ Reverse Engineering Audio ◈</p>
+
+        <div class="timer" id="timer">00:00</div>
+
+        <div class="waveform-container" id="recordingWaveformContainer">
+            <div class="waveform" id="recordingWaveform">
+                <div class="waveform-bars">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="recordBtn">
+                <span class="icon">⏺</span>
+                <span id="recordText">Inizia Registrazione</span>
+            </button>
+
+            <label for="fileInput" class="file-upload-btn">
+                <span class="icon">📤</span>
+                <span>Carica Audio Invertito</span>
+            </label>
+            <input type="file" id="fileInput" class="file-input" accept="audio/*">
+
+            <button id="shareBtn" disabled>
+                <span class="icon">📡</span>
+                <span>Trasmetti Audio</span>
+            </button>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <div class="audio-player" id="originalPlayer">
+            <div class="player-label">◈ Audio Originale</div>
+            <audio id="originalAudio" controls></audio>
+            <div class="waveform-container show">
+                <div class="waveform">
+                    <canvas id="originalWaveform"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="audio-player" id="reversedPlayer">
+            <div class="player-label">◈ Audio Invertito</div>
+            <audio id="reversedAudio" controls></audio>
+            <div class="waveform-container show">
+                <div class="waveform">
+                    <canvas id="reversedWaveform"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Creato da <a href="https://www.adrianoparracciani.it/" target="_blank" rel="noopener noreferrer">Adriano Parracciani</a> aka <span class="cyberparra">cyberparra</span></p>
+            <p class="footer-year">© 2025</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
